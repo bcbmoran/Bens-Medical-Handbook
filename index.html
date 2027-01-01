@@ -212,6 +212,40 @@ table.st tr:nth-child(even) td{background:var(--stripe);}
   .tc{display:block;border:0;padding:8px 0;}
   .card,.mstep,.alert,tr{break-inside:avoid;}
 }
+/* ── FILL-IN PROFORMAS ── */
+.ffbtns{display:flex;flex-wrap:wrap;gap:8px;}
+.cpbtn.alt{background:transparent;color:var(--link);border:1.5px solid var(--accent);}
+.cpbtn.alt:hover{background:var(--raised);}
+.ff-note{background:var(--yel-bg);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.5;margin-bottom:12px;}
+.ff-old{background:var(--blu-bg);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;}
+.ffl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;min-height:30px;padding:3px 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere;}
+.ffl.ind{padding-left:14px;}
+.ffl.head{font-weight:700;color:var(--head);border-top:1px solid var(--border);margin-top:12px;padding-top:12px;}
+.ffl.info{color:var(--muted);font-size:13.5px;}
+.ff-gap{flex:0 0 10px;}
+.ff input[type=text],.ff textarea,.ff input[type=email]{font:inherit;font-size:16px;color:var(--text);background:var(--white);border:1.5px solid var(--drug-b);border-radius:6px;padding:6px 8px;min-height:38px;max-width:100%;box-sizing:border-box;}
+.ff textarea{width:100%;min-height:90px;line-height:1.5;resize:vertical;}
+.ff input.wide{flex:1 1 220px;min-width:0;}
+.ff-tick{font:inherit;color:var(--text);text-align:left;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:5px 11px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;background:var(--white);}
+.ff-mark{width:20px;height:20px;flex:none;border:1.5px solid var(--muted);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;line-height:1;}
+.ff-tick[data-v=yes]{background:var(--drug);border-color:var(--accent);font-weight:600;}
+.ff-tick[data-v=yes] .ff-mark{background:var(--accent);border-color:var(--accent);color:#fff;}
+.ff-tick[data-v=no]{background:var(--red-bg);border-color:var(--danger);}
+.ff-tick[data-v=no] .ff-mark{border-color:var(--danger);color:var(--danger);}
+.ff-opt{font:inherit;min-height:38px;min-width:42px;padding:5px 11px;border:1.5px solid var(--border);border-radius:8px;background:var(--white);color:var(--text);cursor:pointer;text-align:left;}
+.ff-opt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+.ff :focus-visible{outline:3px solid var(--link);outline-offset:1px;}
+.ff-end{position:sticky;bottom:0;margin:16px -16px -16px;padding:12px 16px;background:var(--raised);border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.ff-end label.sel{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer;min-height:38px;}
+.ff-end .cpbtn{width:auto;}
+.ff-mail{flex:1 1 100%;display:grid;gap:8px;font-size:14px;line-height:1.5;}
+.ff-mail[hidden],.ff[hidden],pre.pf[hidden]{display:none;}
+.ff-mail input{width:100%;}
+.ff-msg{flex:1 1 100%;font-size:14px;font-weight:600;}
+.ff-msg:empty{display:none;}
+.ff-msg.bad{color:var(--danger);}
+@media(max-width:600px){.ffbtns{width:100%}.ffbtns .cpbtn{flex:1;width:auto}.ff-end{margin:16px -12px -14px;padding:10px 12px}.ff-end>.cpbtn{flex:1 1 auto;padding:7px 10px}}
+@media print{.ff-end,.ff-note,.ff-old{display:none!important}}
 </style>
 </head>
 <body>
@@ -5548,7 +5582,7 @@ async function copyPF(id) {
   btn.classList.toggle('ok', ok);
   document.getElementById('status').textContent = ok ? 'Copied' : 'Copy failed. Select the text and copy it yourself.';
   clearTimeout(btn._t);
-  btn._t = setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('ok'); document.getElementById('status').textContent = ''; }, 2500);
+  btn._t = setTimeout(() => { btn.textContent = 'Copy blank'; btn.classList.remove('ok'); document.getElementById('status').textContent = ''; }, 2500);
 }
 
 // ── Search filter ────────────────────────────────────────────
@@ -5631,6 +5665,214 @@ document.addEventListener('keydown', e => {
   if(e.key !== 'Escape' || document.getElementById('lightbox').open) return;
   if(document.getElementById('sidebar').classList.contains('open')){ toggleMenu(false); document.querySelector('.ham').focus(); return; }
   if(!typing) show('');
+});
+
+/* ── FILL-IN PROFORMAS ──
+   Builds a form from the text of each <pre class="pf">, so the template text stays the only source.
+   Nothing typed is sent to a server. Answers are kept in this tab only (sessionStorage) and expire after 4 hours. */
+const FF_HOURS = 4, FF = {};
+const ffKey = id => 'ff:' + id;
+function ffParse(text){
+  const raw = text.replace(/\s+$/,'').split('\n');
+  return raw.map((line, n) => {
+    const ind = /^\s/.test(line), t = line.trim(), toks = [];
+    if (!t) return {blank:true, toks};
+    if (/^[=\-─]{4,}$/.test(t)) return {rule:true, raw:t, toks};
+    const next = raw[n+1] || '', caps = /^[A-Z][A-Z0-9 &\/+'’.-]{2,}(?=[:( ]|$)/.test(t);
+    const txt = x => { if(!x) return; const l = toks[toks.length-1]; if(l && l.k==='t') l.s += x; else toks.push({k:'t', s:x}); };
+    const plain = rest => { let m; while (rest) {
+      if (m = rest.match(/^□\s*((?:(?!□|_{2,}).)*)/)) {
+        let lab = m[1]; const yn = lab.match(/\b(Y ?\/ ?N|L ?\/ ?R|R ?\/ ?L)\b/);
+        if (yn) lab = lab.slice(0, yn.index);
+        toks.push({k:'c', s:lab.trim()}); rest = rest.slice(m[0].length - (m[1].length - lab.length)); continue;
+      }
+      if (m = rest.match(/^_{2,}/)) { toks.push({k:'i', n:m[0].length, s:m[0]}); rest = rest.slice(m[0].length); continue; }
+      const prev = toks[toks.length-1];
+      if ((m = rest.match(/^(Y|L|R|C|M) ?\/ ?(N|R|L|I|F)\b(?: ?\/ ?(uncertain|possible|unsure|unknown|bilateral|both)\b)?/)) && /^(YN|LR|RL|CI|MF)$/.test(m[1]+m[2]) && !(prev && prev.k==='t' && /([A-Za-z0-9]|\/ ?)$/.test(prev.s))) {
+        toks.push({k:'o', o:[m[1],m[2],m[3]].filter(Boolean), s:m[0], one:true}); rest = rest.slice(m[0].length); continue;
+      }
+      txt(rest[0]); rest = rest.slice(1);
+    } };
+    /* "Label: sudden / gradual / other: ____": each part can be tapped */
+    const choices = seg => {
+      if (/□|\b[YC] ?\/ ?[NI]\b|^[A-Z] - (?!.*: )|^[(\[*]/.test(seg)) return false;
+      const lm = seg.match(/^([^:_]{1,60}:\s*)(.*)$/), cut = x => { let d = 0, o = [], c = ''; for (let i = 0; i < x.length; i++) { if ('(['.includes(x[i])) d++; if (')]'.includes(x[i])) d--; if (!d && x.substr(i,3)===' / ') { o.push(c); c = ''; i += 2; } else c += x[i]; } o.push(c); return o; };
+      let lead = '', rest = seg;
+      if (lm && cut(lm[2]).length > 1) { lead = lm[1]; rest = lm[2]; } else if (lm && /:/.test(cut(seg)[0])) return false;
+      else if (lm && !/_{2,}/.test(seg)) return false;
+      let tail = ''; const tm = rest.match(/^((?:[^(—→]|\([^)]*\))*?)( (?:—|→) .*)$/); if (tm) { rest = tm[1]; tail = tm[2]; }
+      const ps = cut(rest).map(p => p.match(/^(.*?)(_{2,}\S*)?(?: (.*))?$/) && { pre:(p.split(/_{2,}/)[0]), blank:(p.match(/_{2,}/)||[''])[0], post:p.split(/_{2,}/).slice(1).join('___') });
+      if (ps.length < 2 || ps.some(p => p.pre.length > 60 || /_/.test(p.post)) || !ps.some(p => p.pre.trim()) || !lead && ps.some(p => /:/.test(p.pre) && !p.blank)) return false;
+      if (lead) txt(lead);
+      ps.forEach((p, i) => { if (i) toks.push({k:'s', s:' / '});
+        const pc = {}; if (p.pre.trim()) toks.push({k:'o', o:/\(L\/R\)/.test(p.pre) ? ['left','right'].map(x => p.pre.replace('(L/R)', x).trim()) : [p.pre.trim()], s:p.pre, pc}); if (p.blank) toks.push({k:'i', n:p.blank.length, s:p.blank, pc}); if (p.post) toks.push({k:'t', s:p.post, pc}); });
+      if (tail) { toks.push({k:'t', s:''}); plain(tail); }
+      return true;
+    };
+    t.split(/( {2,})/).forEach((seg, i) => { if (!seg) return; if (i % 2) toks.push({k:'g', s:seg}); else if (!choices(seg)) plain(seg); });
+    /* gaps that stand for a blank */
+    for (let i = toks.length-1; i >= 0; i--) {
+      const g = toks[i], a = toks[i-1], b = toks[i+1];
+      if (g.k==='g' && g.s.length >= 2 && a && a.k==='t' && b && b.k==='t') {
+        if (/:$/.test(a.s) && /^[A-Z][^:]{1,40}:/.test(b.s) || g.s.length >= 3 && /^(mL|cm|Fr|line|mg|min|mm)\b/.test(b.s)) toks.splice(i, 1, {k:'i', n:9, s:g.s, gap:true}, ...(/^[A-Z]/.test(b.s) ? [{k:'g', s:'   '}] : []));
+      }
+    }
+    toks.forEach((g,i) => { const a = toks[i-1]; if (a && a.gap && g.k==='t') g.after = true; if (g.k==='g' && a && a.k==='t' && /:\s*$/.test(a.s)) g.soft = true; });
+    const last = toks[toks.length-1];
+    const headLine = caps && /[:)]$/.test(t) && !toks.some(x => 'cio'.includes(x.k));
+    if (!headLine && last.k==='t' && /:$/.test(last.s) && !/^\s/.test(next) && !/^\s*(□|\d+[.)]|[-•])/.test(next)) toks.push({k:'i', n:20, s:'', gap:true});
+    const w = toks.some(x => 'cio'.includes(x.k));
+    return {ind, toks, w, head: !w && caps && (/[:)]$/.test(t) || n===0), info: !w && !caps, title: n===0};
+  });
+}
+function ffBuild(id){
+  const pre = document.getElementById(id), lines = ffParse(pre.textContent);
+  const box = document.createElement('div'); box.className = 'ff'; box.id = id + '-ff';
+  const f = FF[id] = {id, pre, box, lines, w:[], extra:'', started:0, touched:0};
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+  const btn = (text, fn, alt) => { const b = el('button', 'cpbtn' + (alt?' alt':''), text); b.type = 'button'; b.onclick = fn; return b; };
+  box.append(f.old = el('div','ff-old'));
+  const note = el('div','ff-note');
+  note.innerHTML = '<strong>Tick boxes:</strong> tap once for ✓ yes, twice for ✗ no, three times to clear.<br><strong>Leave out anything that identifies the patient</strong>: name, date of birth, address, NHS or hospital number. Add those in your notes system. What you type stays in this tab and is not sent to this website. It is deleted when you clear it, or after ' + FF_HOURS + ' hours without changes.';
+  box.append(note);
+  lines.forEach((L, li) => {
+    if (L.blank || L.rule) return;
+    const row = el('div', 'ffl' + (L.head||L.title&&!L.w?' head':'') + (L.info&&!L.title?' info':'') + (L.ind?' ind':''));
+    let lab = '';
+    L.toks.forEach(t => {
+      if (t.k==='t') { if(t.s.trim()) { row.append(el('span','',t.s.trim())); lab = t.s.trim(); } return; }
+      if (t.k==='g') { if(!t.soft) row.append(el('span','ff-gap')); return; }
+      if (t.k==='s') return;
+      t.v = t.k==='c' ? false : t.k==='o' ? [] : ''; f.w.push(t);
+      if (t.k==='c') {
+const l = el('button','ff-tick'), m = el('span','ff-mark'); l.type = 'button'; m.setAttribute('aria-hidden','true'); l.append(m, el('span','',t.s || 'Other'));
+        t.set = () => { const v = t.v==='no' ? 'no' : t.v ? 'yes' : ''; l.dataset.v = v; m.textContent = v==='no' ? '✗' : v ? '✓' : ''; l.setAttribute('aria-label', (t.s || 'Other') + ': ' + (v || 'not recorded')); };
+        l.onclick = () => { t.v = t.v==='no' ? false : t.v ? 'no' : true; t.set(); ffSave(f); }; t.set(); row.append(l); lab = t.s;
+      } else if (t.k==='i') {
+        const i = el('input', t.n >= 11 ? 'wide' : ''); i.type = 'text'; i.autocomplete = 'off'; i.setAttribute('autocapitalize','off');
+        if (t.n < 11) i.style.width = Math.max(4.6, Math.min(11, t.n + 1.6)) + 'em';
+        i.setAttribute('aria-label', lab.replace(/[:(]\s*$/,'') || 'Answer'); i.oninput = () => { t.v = i.value; ffSave(f); };
+        row.append(i); t.set = () => { i.value = t.v; };
+      } else {
+        const bs = t.o.map(o => { const b = el('button','ff-opt', ffName(t,o).replace(/:$/,''));
+          b.type = 'button'; b.setAttribute('aria-label', (lab.replace(/:\s*$/,'') + ': ' + b.textContent).replace(/^: /,''));
+          b.onclick = () => { const on = t.v.includes(o); t.v = on ? t.v.filter(x => x!==o) : t.one ? [o] : t.o.filter(x => x===o || t.v.includes(x)); t.set(); ffSave(f); }; row.append(b); return b; });
+        t.set = () => bs.forEach((b,k) => b.setAttribute('aria-pressed', t.v.includes(t.o[k]))); t.set();
+      }
+    });
+    box.append(row);
+  });
+  const xl = el('label'); xl.style.cssText = 'display:block;margin-top:14px;font-weight:700;font-size:15px'; xl.textContent = 'Extra notes';
+  f.x = el('textarea'); f.x.oninput = () => { f.extra = f.x.value; ffSave(f); }; f.x.style.fontWeight = '400'; xl.append(f.x); box.append(xl);
+  const end = el('div','ff-end');
+  const sl = el('label','sel'); f.all = el('input'); f.all.type = 'checkbox'; sl.append(f.all, document.createTextNode('Include blank questions'));
+  f.mail = el('div','ff-mail'); f.mail.hidden = true;
+  f.mail.innerHTML = '<label for="' + id + '-to"><strong>Your work email</strong></label><input type="email" id="' + id + '-to" autocomplete="email" placeholder="name@nhs.net" spellcheck="false"><div>This opens your email app with the notes ready. <strong>Check the sender is your work account</strong> before you press send, because sending from a personal account puts the notes in that account too.</div><div class="ffbtns"></div>';
+  f.to = f.mail.querySelector('input');
+  const mb = f.mail.querySelector('.ffbtns'); mb.append(btn('Open email', () => ffMail(f)));
+  if (navigator.share) mb.append(btn('Share to an app (e.g. Outlook)', () => ffShare(f), true));
+  f.msg = el('div','ff-msg'); f.msg.setAttribute('role','status');
+  end.append(btn('Copy notes', () => ffCopy(f)), btn('Email to myself', () => { f.mail.hidden = !f.mail.hidden; if(!f.mail.hidden) f.to.focus(); }, true), btn('Clear', () => { if(!ffAny(f) || confirm('Clear everything you have filled in on this proforma?')) ffClear(f); }, true), sl, f.mail, f.msg);
+  box.append(end); pre.after(box);
+  ffLoad(f); return f;
+}
+const ffAny = f => !!f.extra.trim() || f.w.some(t => t.k==='c' ? t.v : t.k==='o' ? t.v.length : t.v.trim());
+const ffTime = d => new Date(d).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+function ffSay(f, s, bad){ f.msg.textContent = s; f.msg.className = 'ff-msg' + (bad?' bad':''); }
+function ffSave(f){
+  const now = Date.now(); f.started = f.started || now; f.touched = now; ffSay(f,'');
+  try { sessionStorage.setItem(ffKey(f.id), JSON.stringify({a:f.started, t:now, n:f.pre.textContent.length, x:f.extra, v:f.w.map(t => t.v)})); } catch(e) {}
+}
+function ffLoad(f){
+  f.old.hidden = true; f.old.style.display = 'none';
+  let d; try { d = JSON.parse(sessionStorage.getItem(ffKey(f.id))); } catch(e) {}
+  if (!d || d.n !== f.pre.textContent.length || d.v.length !== f.w.length || Date.now() - d.t > FF_HOURS*36e5) { try { sessionStorage.removeItem(ffKey(f.id)); } catch(e) {} return; }
+  f.started = d.a; f.touched = d.t; f.extra = f.x.value = d.x; f.w.forEach((t,i) => { t.v = d.v[i]; t.set(); });
+  if (ffAny(f)) ffRemind(f);
+}
+function ffRemind(f){
+  f.old.textContent = ''; const s = document.createElement('span'); s.innerHTML = '<strong>These notes were started at ' + ffTime(f.started) + '.</strong> New patient? Clear them first.';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'cpbtn'; b.style.width = 'auto'; b.textContent = 'Clear for new patient'; b.onclick = () => ffClear(f);
+  f.old.append(s, b); f.old.hidden = false; f.old.style.display = '';
+}
+function ffClear(f){
+  f.w.forEach(t => { t.v = t.k==='c' ? false : t.k==='o' ? [] : ''; t.set(); }); f.extra = f.x.value = ''; f.started = f.touched = 0;
+  f.old.style.display = 'none'; f.mail.hidden = true;
+  try { sessionStorage.removeItem(ffKey(f.id)); } catch(e) {} ffSay(f,'Cleared.');
+}
+setInterval(() => Object.values(FF).forEach(f => { if (f.touched && Date.now() - f.touched > FF_HOURS*36e5) ffClear(f); }), 60000);
+function ffText(f, all){
+  const out = [], on = t => t.k==='c' ? t.v : t.k==='o' ? t.v.length : t.k==='i' ? t.v.trim() : false;
+  const show = t => t.k==='c' ? (t.v==='no' ? '[No] ' : t.v ? '[x] ' : '[ ] ') + (t.s || 'Other') : t.k==='o' ? (t.v.length && t.one ? ffName(t, t.v[0]) : t.v.length && t.o.length > 1 ? t.v.join(', ') : t.s) : t.k==='i' ? (t.v.trim() || (t.gap || !all ? '___' : t.s)) : t.soft ? ' ' : t.s;
+  /* once one of "normal / murmur: ___" is chosen, drop the ones that were not */
+  const pick = a => { const ch = a.filter(t => t.pc); if (!ch.some(on)) return a; const yes = new Set(ch.filter(on).map(t => t.pc)); let n = 0;
+    const r = []; let last = null; a.forEach(t => { if (t.k==='s') return; if (t.pc) { if (!yes.has(t.pc)) return; if (t.pc!==last && n++) r.push({k:'t', s:', '}); last = t.pc; if (t.k==='i' && !t.v.trim() && !t.pc.need) return; } r.push(t); }); return r; };
+  const join = a => a.reduce((s,t) => { const x = show(t); return s + (s && !/\s$/.test(s) && !/^[\s.,;:)%\/°]/.test(x) && (t.k==='c' || t.k==='i' && /:$/.test(s) || t.gap || t.after) ? ' ' : '') + x; }, '').replace(/:\s*$/, m => a.some(t => t.pc && on(t)) ? '' : m);
+  const byGap = a => { const o = [[]]; a.forEach(t => { if (t.k==='g' && !t.soft) { o.push([t]); o.push([]); } else o[o.length-1].push(t); }); return o; };
+  let head = null;
+  f.lines.forEach((L, i) => {
+    if (L.title && !L.w) { out.push(L.toks.map(t => t.s).join('')); return; }
+    if (all) { out.push(L.blank ? '' : L.rule ? L.raw : (L.ind?'  ':'') + byGap(L.toks).map(x => join(pick(x))).join('').trimEnd()); return; }
+    if (L.head) { head = L.toks.map(t => t.s).join(''); return; }
+    if (!L.w || !L.toks.some(on)) return;
+    const segs = [[]]; L.toks.forEach(t => { if (t.k==='g' && !t.soft) segs.push([]); else { if (t.k==='c' && segs[segs.length-1].some(x => x.k==='c')) segs.push([]); segs[segs.length-1].push(t); } });
+    const keep = [];
+    segs.forEach(s => {
+      const wid = s.filter(t => 'cio'.includes(t.k));
+      if (wid.some(on)) keep.push(join(pick(s.filter(t => t.k!=='c' || t.v))).trim());
+      else { const lead = s[0] && s[0].k==='t' && /:\s*$/.test(s[0].s) ? s[0].s.trim() : ''; if (lead && (wid.some(t => t.k==='c') || !wid.length)) keep.push(lead); }
+    });
+    if (head) { out.push('', head); head = null; }
+    out.push((L.ind?'  ':'') + keep.join('   ').replace(/:\s{2,}/g,': '));
+  });
+  if (f.extra.trim()) out.push('', 'EXTRA NOTES:', f.extra.trim());
+  if (!all) out.push('', 'Questions not listed were left blank. Blank does not mean negative.');
+  return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+const FFN = {YN:{Y:'Yes',N:'No'}, LR:{L:'Left',R:'Right'}, RL:{L:'Left',R:'Right'}, CI:{C:'Correct',I:'Incorrect'}, MF:{M:'Male',F:'Female'}};
+const ffName = (t,o) => t.one ? FFN[t.o[0]+t.o[1]][o] || o.replace(/^./, c => c.toUpperCase()) : o;
+/* Looks for a valid 10-digit NHS number (check digit) or a date of birth */
+function ffIdent(s){
+  for (const m of s.matchAll(/(?<!\d)\d{3}[ -]?\d{3}[ -]?\d{4}(?!\d)/g)) { const d = m[0].replace(/\D/g,''); let c = 11 - [...d.slice(0,9)].reduce((a,x,i) => a + x*(10-i), 0) % 11; if (c===11) c = 0; if (c===+d[9]) return 'an NHS number'; }
+  return /\b(dob|d\.o\.b|date of birth|born)\b[^\n]{0,12}\d/i.test(s) ? 'a date of birth' : '';
+}
+function ffReady(f){
+  if (!ffAny(f)) { ffSay(f,'Nothing filled in yet.',true); return null; }
+  const own = f.w.filter(t => t.k==='i').map(t => t.v).join('\n') + '\n' + f.extra, bad = ffIdent(own);
+  if (bad && !confirm('This looks like it contains ' + bad + '. Remove it unless you are on a work device and your trust allows it.\n\nContinue anyway?')) return null;
+  return ffText(f, f.all.checked);
+}
+async function ffClip(s){
+  try { await navigator.clipboard.writeText(s); return true; } catch(e) {
+    const ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; }
+}
+async function ffCopy(f){ const s = ffReady(f); if (s==null) return; const ok = await ffClip(s); ffSay(f, ok ? '✓ Copied. Paste into your notes, then clear this for the next patient.' : 'Copy failed.', !ok); }
+const ffSubj = () => 'Proforma notes ' + new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+async function ffMail(f){
+  const to = f.to.value.trim();
+  if (!/^[^\s@,;?&]+@([a-z0-9-]+\.)*(nhs\.net|nhs\.uk|nhs\.scot|hse\.ie|hscni\.net)$/i.test(to)) { ffSay(f,'Enter your work email, ending in nhs.net, nhs.uk, nhs.scot, hscni.net or hse.ie.',true); f.to.focus(); return; }
+  const s = ffReady(f); if (s==null) return;
+  const base = 'mailto:' + encodeURIComponent(to).replace('%40','@') + '?subject=' + encodeURIComponent(ffSubj()) + '&body=';
+  let url = base + encodeURIComponent(s.replace(/\n/g,'\r\n'));
+  /* Outlook on Windows cuts or refuses links over about 2,000 characters */
+  const long = url.length > 1900;
+  const copied = await ffClip(s);
+  if (long && !copied) { ffSay(f,'These notes are too long to put in the email automatically, and copying failed. Use Copy notes instead.',true); return; }
+  if (long) url = base + encodeURIComponent('Paste your notes here (they are already copied).');
+  f.lastMail = url; if (!window.FF_TEST) location.href = url;
+  ffSay(f, long ? 'Your notes are copied: paste them into the email. They were too long to add automatically.' : 'Your email app should now be open with the notes in it. If not, they are copied: paste them into a new email.');
+}
+async function ffShare(f){ const s = ffReady(f); if (s==null) return; try { await navigator.share({title:ffSubj(), text:s}); } catch(e) { if (e.name!=='AbortError') ffSay(f,'Sharing did not work. Use Copy notes instead.',true); } }
+function ffToggle(id, b){
+  const f = FF[id] || ffBuild(id), open = f.pre.hidden;
+  f.pre.hidden = !open; f.box.hidden = open; b.textContent = open ? '✏️ Fill in' : 'Show template'; b.setAttribute('aria-expanded', !open);
+  if (!open && ffAny(f)) ffRemind(f);
+}
+document.querySelectorAll('.cpbtn[onclick^="copyPF("]').forEach(c => {
+  const id = c.getAttribute('onclick').match(/'([^']+)'/)[1]; if (!document.getElementById(id)) return;
+  const w = document.createElement('div'); w.className = 'ffbtns'; c.before(w);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'cpbtn'; b.textContent = '✏️ Fill in'; b.setAttribute('aria-expanded','false'); b.onclick = () => ffToggle(id, b);
+  c.classList.add('alt'); c.textContent = 'Copy blank'; w.append(b, c);
 });
 </script>
 <dialog id="lightbox" aria-label="Enlarged summary sheet" onclick="this.close()"><button type="button" class="lbx" aria-label="Close">✕</button><div id="lbimg"></div></dialog>
