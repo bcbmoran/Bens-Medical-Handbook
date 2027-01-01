@@ -1375,7 +1375,10 @@ PLAN:
 <div class="mstep"><div class="sn">2</div><div class="sc"><h4>STEMI — Activate PPCI Pathway</h4>
 <ul><li>Call cardiology / PPCI team immediately (target door-to-balloon &lt;90 min)</li>
 <li><span class="drug">Aspirin 300mg PO</span> (chewed)</li>
-<li><span class="drug">Ticagrelor 180mg PO</span> (preferred) or <span class="drug">Prasugrel 60mg</span> (if going to PCI, &lt;75 yrs, &gt;60kg, no prior stroke/TIA)</li>
+<li>Second antiplatelet with aspirin, if having primary PCI (NICE NG185). Follow your local PPCI protocol if it differs:
+<ul><li><strong>Not on an oral anticoagulant:</strong> <span class="drug">Prasugrel 60mg PO</span>. Do not give if prior stroke/TIA. Caution if &lt;60kg</li>
+<li><strong>Aged 75 or over:</strong> weigh bleeding risk first. If it outweighs the benefit, use <span class="drug">ticagrelor 180mg PO</span> or <span class="drug">clopidogrel</span> instead</li>
+<li><strong>Already on an oral anticoagulant:</strong> <span class="drug">clopidogrel</span> (loading dose per local protocol)</li></ul></li>
 <li><span class="drug">UFH 5000 units IV bolus</span> or <span class="drug">Bivalirudin</span> per local protocol</li>
 <li>Thrombolysis only if PPCI unavailable within 120 min: <span class="drug">Tenecteplase</span> weight-based dose</li></ul></div></div>
 <div class="mstep"><div class="sn">3</div><div class="sc"><h4>NSTEMI (Troponin rise, no STE)</h4>
@@ -2066,16 +2069,16 @@ Septic arthritis excluded: Y / N / uncertain
   <button type="button" class="tb active" onclick="tab(this,'an-mgmt')">💊 Treatment Protocol</button>
   <button type="button" class="tb" onclick="tab(this,'an-hist')">📋 History Template</button>
 </div>
+<style>@media(max-width:600px){#an-mgmt table.st{display:table;width:100%;table-layout:fixed;white-space:normal}#an-mgmt table.st th,#an-mgmt table.st td{padding:8px 6px;font-size:13px;overflow-wrap:break-word;white-space:normal}#an-mgmt table.st .drug{white-space:normal;padding:0 2px}#an-mgmt>table.st th:first-child{width:24%}}</style>
 <div id="an-mgmt" class="tc active">
 <div class="alert a-r">🚨 TREAT FIRST. History and examination are secondary to immediate adrenaline.</div>
 <table class="st"><tr><th>Step</th><th>Action</th><th>Drug / Dose</th></tr>
 <tr><td>1 — Immediate</td><td>Call for help. Remove/stop trigger if possible. Position: supine + legs raised (or sitting if resp distress). Give adrenaline IM.</td><td><span class="drug">Adrenaline 500mcg IM (0.5ml of 1:1000)</span> anterolateral thigh. Repeat every 5 min if no improvement.</td></tr>
 <tr><td>2 — Airway</td><td>High-flow O₂. Senior airway help early if stridor/angioedema — may need early RSI (ketamine preferred).</td><td>O₂ 15L/min NRB</td></tr>
 <tr><td>3 — IV Access + Fluids</td><td>Large-bore IV ×2. Fluid bolus if hypotensive.</td><td><span class="drug">500ml–1L crystalloid IV rapidly</span>. Repeat as needed.</td></tr>
-<tr><td>4 — Antihistamine</td><td>For urticaria/pruritus (adjunct — does NOT treat airway/circulatory compromise).</td><td><span class="drug">Chlorphenamine 10mg IV/IM</span></td></tr>
-<tr><td>5 — Corticosteroid</td><td>Reduces risk of biphasic reaction (effect delayed 4-6h).</td><td><span class="drug">Hydrocortisone 200mg IV/IM</span></td></tr>
-<tr><td>6 — Refractory</td><td>If adrenaline IM not working: adrenaline infusion. For wheeze: salbutamol nebs. β-blocker patient: glucagon.</td><td><span class="drug">Adrenaline 0.5–1mg/h IV infusion</span> (titrate). <span class="drug">Salbutamol 5mg neb</span>. <span class="drug">Glucagon 1-2mg IV</span> if on β-blockers.</td></tr>
-<tr><td>7 — Monitoring</td><td>Observe for 2, 6 or 12h after symptoms resolve (criteria below). Observe in resus.</td><td>Continuous cardiac monitoring, SpO2, BP q15min</td></tr>
+<tr><td>4 — Refractory</td><td><strong>Still has airway, breathing or circulation problems after 2 IM doses.</strong> Get expert help (critical care / anaesthetics). Start a low-dose adrenaline infusion and give rapid IV fluids. Keep giving IM adrenaline every 5 min until the infusion is running. For wheeze: salbutamol nebs. β-blocker patient: glucagon.</td><td><span class="drug">Adrenaline 1mg (1ml of 1mg/ml) in 100ml 0.9% NaCl</span>, by pump on a dedicated line. Start at <strong>0.5ml/kg/h</strong> (moderate) or <strong>1ml/kg/h</strong> (severe: hypotensive or hypoxic), then titrate to the lowest effective rate. Experienced staff only.<br><span class="drug">Salbutamol 5mg neb</span>. <span class="drug">Glucagon 1-2mg IV</span> if on β-blockers.</td></tr>
+<tr><td>5 — Once stable</td><td><strong>Antihistamines are not part of initial treatment</strong>: for skin symptoms only, and never delay adrenaline or fluids. <strong>Routine steroids are not advised</strong>: consider only after initial resuscitation, for refractory reactions or ongoing asthma or shock.</td><td>Non-sedating oral antihistamine, e.g. <span class="drug">cetirizine</span>, preferred to chlorphenamine</td></tr>
+<tr><td>6 — Monitoring</td><td>Observe for 2, 6 or 12h after symptoms resolve (criteria below). Observe in resus.</td><td>Continuous cardiac monitoring, SpO2, BP q15min</td></tr>
 </table>
 <div class="card"><div class="ch"><h3>How long to observe (NICE NG258, 2026)</h3></div><div class="cb">
 <table class="st"><tr><th>Time after resolution</th><th>Criteria</th></tr>
@@ -2136,6 +2139,7 @@ Stridor: Y/N   Wheeze: Y/N
 <div class="refs"><h4>📚 Key Guidelines &amp; References</h4>
 <a href="https://www.resus.org.uk/anaphylaxis/emergency-treatment-of-anaphylactic-reactions" target="_blank" rel="noopener">↗ RCUK — Emergency Treatment of Anaphylactic Reactions (2021)</a>
 <a href="https://www.nice.org.uk/guidance/ng258" target="_blank" rel="noopener">↗ NICE NG258 — Anaphylaxis: Assessment and Referral After Emergency Treatment (May 2026, replaces CG134)</a>
+<a href="https://www.resus.org.uk/media/337/download" target="_blank" rel="noopener">↗ Resuscitation Council UK — Emergency Treatment of Anaphylaxis (2021): drug steps and infusion</a>
 <a href="https://www.bsaci.org/guidelines/bsaci-anaphylaxis-guidelines/" target="_blank" rel="noopener">↗ BSACI — Anaphylaxis Guidelines</a>
 </div>
 </div>
@@ -2386,8 +2390,10 @@ Territory: ___   Complication: ___________________
 <li><span class="drug">Morphine 2–5mg IV</span> titrated + <span class="drug">Metoclopramide 10mg IV</span> if pain not controlled</li></ul></div></div>
 <div class="mstep"><div class="sn">2</div><div class="sc"><h4>STEMI — PPCI Pathway (NICE NG185)</h4>
 <ul><li><strong>Call cardiology immediately. Target door-to-balloon &lt;90 min.</strong></li>
-<li><span class="drug">Ticagrelor 180mg PO</span> — preferred P2Y12 inhibitor (avoid if prior haemorrhagic stroke, on anticoagulation with high bleeding risk)</li>
-<li>Or <span class="drug">Prasugrel 60mg PO</span> (PCI only; avoid if age &gt;75, &lt;60kg, prior stroke/TIA)</li>
+<li>Second antiplatelet with aspirin, if having primary PCI (NICE NG185). Follow your local PPCI protocol if it differs:
+<ul><li><strong>Not on an oral anticoagulant:</strong> <span class="drug">Prasugrel 60mg PO</span>. Do not give if prior stroke/TIA. Caution if &lt;60kg</li>
+<li><strong>Aged 75 or over:</strong> weigh bleeding risk first. If it outweighs the benefit, use <span class="drug">ticagrelor 180mg PO</span> or <span class="drug">clopidogrel</span> instead</li>
+<li><strong>Already on an oral anticoagulant:</strong> <span class="drug">clopidogrel</span> (loading dose per local protocol)</li></ul></li>
 <li><span class="drug">UFH 5000 IU IV bolus</span> (or per cardiology protocol)</li>
 <li>If PPCI &gt;120 min away: <span class="drug">Tenecteplase IV</span> — weight-based (30-50mg) + <span class="drug">Enoxaparin</span></li></ul></div></div>
 <div class="mstep"><div class="sn">3</div><div class="sc"><h4>NSTEMI/UA — Risk Stratification (NICE NG185)</h4>
@@ -4904,8 +4910,8 @@ Name/grade/GMC:</pre>
 <div id="fa-plan" class="tc active">
 <div class="alert a-r">🚨 <span><strong>Call for help early.</strong> Oxygenation, not intubation, is the priority. Declare "this is a failed intubation" / "CICO" out loud.</span></div>
 <div class="card"><div class="ch"><h3>DAS approach (unanticipated difficult intubation, adults)</h3></div><div class="cb">
-<div class="mstep"><div class="sn">A</div><div class="sc"><h4>Tracheal intubation</h4><ul><li>Optimise position, pre-oxygenation, apnoeic O₂, full NMB</li><li>Max 3 attempts (+1 by most experienced); VL, bougie, external laryngeal manipulation</li><li>Maintain oxygenation &amp; anaesthesia throughout</li></ul></div></div>
-<div class="mstep"><div class="sn">B</div><div class="sc"><h4>Supraglottic airway (rescue oxygenation)</h4><ul><li>2nd-generation SGA (e.g. i-gel); max 3 attempts</li><li>If oxygenating: STOP and THINK — wake up / intubate via SGA (fibreoptic) / proceed / tracheostomy</li></ul></div></div>
+<div class="mstep"><div class="sn">A</div><div class="sc"><h4>Tracheal intubation</h4><ul><li>Optimise position, pre-oxygenation, apnoeic O₂, full NMB</li><li><strong>Videolaryngoscope first line</strong> (DAS 2025). Max 3 attempts (+1 by a more experienced colleague); bougie, external laryngeal manipulation</li><li>Maintain oxygenation &amp; anaesthesia throughout</li></ul></div></div>
+<div class="mstep"><div class="sn">B</div><div class="sc"><h4>Supraglottic airway (rescue oxygenation)</h4><ul><li>2nd-generation SGA (e.g. i-gel); max 3 attempts</li><li>If oxygenating: STOP and THINK — wake up / intubate via SGA (only under vision, e.g. flexible bronchoscope; <strong>never blind</strong>) / proceed / tracheostomy</li></ul></div></div>
 <div class="mstep"><div class="sn">C</div><div class="sc"><h4>Face-mask ventilation</h4><ul><li>2-person, 2-hand technique + OPA/NPA</li><li>Ensure full NMB (give/top up rocuronium, or sugammadex if waking)</li><li>If ventilation possible → wake patient or senior plan</li></ul></div></div>
 <div class="mstep"><div class="sn" style="background:var(--nhs-red)">D</div><div class="sc"><h4>CICO → emergency front-of-neck access</h4><ul><li>Declare CICO; full neuromuscular block</li><li>Extend neck; continue O₂ via upper airway (SGA/mask)</li><li><strong>Scalpel cricothyroidotomy</strong> (see next tab)</li></ul></div></div>
 </div></div>
@@ -4917,15 +4923,16 @@ Name/grade/GMC:</pre>
 <div class="dbox"><h4>Kit</h4><ul><li>Scalpel, size 10 blade</li><li>Bougie (coudé tip)</li><li>Cuffed tube size 6.0 (lubricated)</li></ul></div>
 <div class="dbox"><h4>Position</h4><ul><li>Neck extended (pillow under shoulders, drop head)</li><li>Operator on patient's left if right-handed</li></ul></div>
 </div>
-<div class="mstep"><div class="sn">1</div><div class="sc"><h4>Identify cricothyroid membrane</h4><p>Laryngeal handshake with non-dominant hand. If <strong>palpable</strong> → go to step 2. If <strong>impalpable</strong> → 8–10 cm vertical midline skin incision, blunt dissection with fingers to identify larynx, then proceed.</p></div></div>
-<div class="mstep"><div class="sn">2</div><div class="sc"><h4>Stab</h4><p>Transverse stab incision through skin and membrane, blade edge facing <em>towards you</em> (caudally).</p></div></div>
-<div class="mstep"><div class="sn">3</div><div class="sc"><h4>Twist</h4><p>Rotate blade 90° so sharp edge points caudally; pull scalpel towards you to open incision.</p></div></div>
+<div class="mstep"><div class="sn">1</div><div class="sc"><h4>Position and vertical skin incision (default for everyone, DAS 2025)</h4><p>Full neuromuscular block, neck fully extended, O₂ to the upper airway throughout. Right-handed: stand on the patient's left. Steady the larynx and tension the skin with the non-dominant hand. Make a <strong>midline vertical skin incision, up to 8 cm, from bottom to top</strong>, even if you think you can feel the membrane. Separate the tissues bluntly with your fingers and find the cricothyroid membrane with your non-dominant index finger.</p></div></div>
+<div class="mstep"><div class="sn">2</div><div class="sc"><h4>Stab the membrane</h4><p><strong>Transverse</strong> stab through the cricothyroid membrane, sharp edge facing you.</p></div></div>
+<div class="mstep"><div class="sn">3</div><div class="sc"><h4>Twist</h4><p>Turn the blade 90° so the sharp edge points to the feet. Swap hands, keep the handle vertical to the skin, and pull gently sideways to hold the opening.</p></div></div>
 <div class="mstep"><div class="sn">4</div><div class="sc"><h4>Bougie</h4><p>Slide coudé tip of bougie along blade into trachea; advance 10–15 cm.</p></div></div>
-<div class="mstep"><div class="sn">5</div><div class="sc"><h4>Tube</h4><p>Railroad 6.0 cuffed tube over bougie; remove bougie; inflate cuff; ventilate; <strong>confirm with capnography</strong>; secure.</p></div></div>
+<div class="mstep"><div class="sn">5</div><div class="sc"><h4>Tube</h4><p>Remove scalpel; railroad 6.0 cuffed tube over bougie, rotating as it advances; remove bougie; inflate cuff; ventilate; <strong>confirm with capnography</strong>; secure.</p></div></div>
 </div></div>
 <div class="alert a-b">ℹ️ <span>Practise on a mannequin regularly — DAS recommends all anaesthetists/airway practitioners train in this technique. Check where your department's eFONA kit lives.</span></div>
 </div>
 <div class="refs"><h4>References</h4>
+<a href="https://doi.org/10.1016/j.bja.2025.10.006" target="_blank" rel="noopener">↗ Difficult Airway Society 2025 guidelines — Unanticipated difficult tracheal intubation in adults (Br J Anaesth 2026;136:283–307)</a>
 <a href="https://das.uk.com/guidelines/" target="_blank" rel="noopener">↗ Difficult Airway Society — Guidelines and algorithms</a>
 <a href="https://www.rcoa.ac.uk/research/research-projects/national-audit-projects-naps/nap4" target="_blank" rel="noopener">↗ RCoA — NAP4</a>
 </div>
